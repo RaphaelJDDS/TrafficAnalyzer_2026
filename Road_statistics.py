@@ -24,3 +24,20 @@ def minimumTraffic(vehicles):
         if vehicle < minimum:
             minimum = vehicle
     return minimum
+
+#Level 2
+
+import csv
+
+def loadTrafficData(filename):
+    output_dict
+    with open(filename, mode='r', newline='', encoding='utf-8') as file:
+        #read the csv in the file in reading mode
+        reader = csv.reader(file)
+    
+        #skip the header row
+        header = next(reader) 
+        
+        for row in reader:
+            
+            
