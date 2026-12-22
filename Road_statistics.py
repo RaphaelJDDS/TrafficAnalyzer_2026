@@ -135,8 +135,8 @@ def generateSummaryTable(road_id, analysisData):
 # Level 3
 
 def detect_high_traffic(records, thresholds):
-  totalN = {"R1":0, "R2":0, "R3":0}
-  highN = {"R1":0, "R2":0, "R3":0}
+  totalN = {"R1":0, "R2":0, "R3":0} # total number of entries
+  highN = {"R1":0, "R2":0, "R3":0} # value of entries above the high threshold
   maxValues = {"R1":None, "R2":None, "R3":None}
   maxDates = {"R1":None, "R2":None, "R3":None}
   maxHours = {"R1":None, "R2":None, "R3":None}
@@ -152,34 +152,42 @@ def detect_high_traffic(records, thresholds):
     if vehicles > thresholds[road_id]:
       highN[road_id] += 1
 
+    # check whether max is already set
     if maxValues[road_id] == None:
       maxValues[road_id] = vehicles
       maxDates[road_id] = date
       maxHours[road_id] = hour
+    # check whether current entry is higher than max
     elif vehicles > maxValues[road_id]:
       maxValues[road_id] = vehicles
       maxDates[road_id] = date
       maxHours[road_id] = hour
     elif vehicles == maxValues[road_id]:
+       # in case of equal vehicle count, keep earliest entry
        if (date < maxDates[road_id]) or (date == maxDates[road_id] and hour < maxHours[road_id]):
           maxDates[road_id] = date
           maxHours[road_id] = hour
 
-    high_traffic = {}
-    for road_id in roads:
-      if totalN == 0:
-        high_traffic[road_id] = {
-          "high_traffic_count": 0,
-          "high_traffic_percentage": None,
-          "max_date": None,
-          "max_hour": None
-        }
-      else:
-        percentage = (highN[road_id] / totalN[road_id]) * 100.0
-        high_traffic[road_id] = {
-          "high_traffic_count": highN[road_id],
-          "high_traffic_percentage": percentage,
-          "max_date": maxDates[road_id],
-          "max_hour": maxHours[road_id]
-        }
+  high_traffic = {}
+  for road_id in roads:
+    # no vehicles measured
+    if totalN[road_id] == 0:
+      high_traffic[road_id] = {
+        "high_traffic_count": 0,
+        "high_traffic_percentage": None,
+        "max_date": None,
+        "max_hour": None
+      }
+    else:
+      percentage = (highN[road_id] / totalN[road_id]) * 100.0
+      high_traffic[road_id] = {
+        "high_traffic_count": highN[road_id],
+        "high_traffic_percentage": percentage,
+        "max_date": maxDates[road_id],
+        "max_hour": maxHours[road_id]
+      }
+
   return high_traffic
+
+def moving_average(values, window_size):
+   
