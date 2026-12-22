@@ -1,7 +1,10 @@
+# Global
+roads = ["R1", "R2", "R3"]
+traffic_tresholds = {'R1': 150, 'R2': 300, 'R3': 70}
+
 #Level 1
 
 traffic = [85, 67, 36, 85, 76]
-traffic_tresholds = {'R1': 150, 'R2': 300, 'R3': 70}
 
 def totalVehicles(vehicles):
     total_vehicles = 0
@@ -127,3 +130,56 @@ def generateSummaryTable(road_id, analysisData):
   keys = ["observation_count", "total", "average", "maximum", "minimum"]
   for key in keys:
     print(key + ": ", analysisData[key])
+
+
+# Level 3
+
+def detect_high_traffic(records, thresholds):
+  totalN = {"R1":0, "R2":0, "R3":0}
+  highN = {"R1":0, "R2":0, "R3":0}
+  maxValues = {"R1":None, "R2":None, "R3":None}
+  maxDates = {"R1":None, "R2":None, "R3":None}
+  maxHours = {"R1":None, "R2":None, "R3":None}
+
+  for record in records:
+    road_id = record["road_id"]
+    vehicles = int(record["vehicles"])
+    date = record["date"]
+    hour = int(record["hour"])
+
+    totalN[road_id] += 1
+
+    if vehicles > thresholds[road_id]:
+      highN[road_id] += 1
+
+    if maxValues[road_id] == None:
+      maxValues[road_id] = vehicles
+      maxDates[road_id] = date
+      maxHours[road_id] = hour
+    elif vehicles > maxValues[road_id]:
+      maxValues[road_id] = vehicles
+      maxDates[road_id] = date
+      maxHours[road_id] = hour
+    elif vehicles == maxValues[road_id]:
+       if (date < maxDates[road_id]) or (date == maxDates[road_id] and hour < maxHours[road_id]):
+          maxDates[road_id] = date
+          maxHours[road_id] = hour
+
+    high_traffic = {}
+    for road_id in roads:
+      if totalN == 0:
+        high_traffic[road_id] = {
+          "high_traffic_count": 0,
+          "high_traffic_percentage": None,
+          "max_date": None,
+          "max_hour": None
+        }
+      else:
+        percentage = (highN[road_id] / totalN[road_id]) * 100.0
+        high_traffic[road_id] = {
+          "high_traffic_count": highN[road_id],
+          "high_traffic_percentage": percentage,
+          "max_date": maxDates[road_id],
+          "max_hour": maxHours[road_id]
+        }
+  return high_traffic
