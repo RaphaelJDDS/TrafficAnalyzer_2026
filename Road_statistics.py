@@ -13,7 +13,9 @@ def totalVehicles(vehicles):
     return total_vehicles
 
 def averageTraffic(vehicles):
-    return totalVehicles(traffic) / len(vehicles)
+    if len(vehicles) == 0:
+       raise ValueError("vehicles must not be empty")
+    return totalVehicles(vehicles) / len(vehicles)
 
 def maximumTraffic(vehicles):
     maximum = vehicles[0]
@@ -190,4 +192,20 @@ def detect_high_traffic(records, thresholds):
   return high_traffic
 
 def moving_average(values, window_size):
+  if not values:
+    raise ValueError("values must not be empty.")
+
+  if not (1 <= window_size <= len(values)):
+     raise ValueError("window_size must be between 1 and len(values)")
+
+  n = len(values)
+  averages = []
+  for window_end in range(window_size - 1, n):
+    window_start = window_end - window_size + 1
+    window = values[window_start : window_end +1] # slicing the list
+    averages.append(averageTraffic(window))
+
+  return averages
+
+#print(moving_average([100, 150, 200, 180, 120], 3))
    
