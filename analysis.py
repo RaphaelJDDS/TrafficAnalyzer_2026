@@ -1,6 +1,7 @@
 # Level 3
 
 import base_statistics as bs
+import datetime
 
 def detect_high_traffic(records, thresholds):
   totalN = {"R1":0, "R2":0, "R3":0} # total number of entries
@@ -57,6 +58,10 @@ def detect_high_traffic(records, thresholds):
 
   return high_traffic
 
+# used for chronological sorting
+def date_and_hour(record):
+  return (record["date"], int(record["hour"]))
+
 def moving_average(values, window_size):
   if not values:
     raise ValueError("values must not be empty.")
@@ -74,6 +79,49 @@ def moving_average(values, window_size):
   return averages
 
 #print(moving_average([100, 150, 200, 180, 120], 3))
+
+def moving_average_by_road(records, window_size=3):
+  records_by_road = bs.mapToRoad(records)
+  results = {}
+
+  for road_id in bs.roads:
+    # sort chronologically
+    road_records = sorted(records_by_road[road_id], key=date_and_hour)
+
+    # split records into sequences without missing hours
+    sequences = []
+    previous_time = None
+    for record in road_records:
+      # combine date and hour into one datum
+      day = datetime.datetime.fromisoformat(record["date"])
+      time = day + datetime.timedelta(hours=record["hour"])
+
+      # start new sequence at the first record or after a gap
+      if previous_time is None or time - previous_time != datetime.timedelta(hours=1):
+        sequences.append([]) # start a new sequenc
+
+      sequences[-1].append(record)
+      previous_time = time
+
+    # compute moving averages for each sequence
+    results[road_id] = []
+    for sequence in sequences:
+      if len(sequence) >= window_size:
+        values = []
+        values.append(record["vehicles"])
+
+      averages = moving_average(values, window_size)
+
+      # each average gets the date and hour of the *last* record in its window
+      for i in range(len(averages)):
+        last = sequence[i + window_size - 1]
+        results[road_id].append({
+          "date": last["date"], 
+          "hour": last["hour"],
+          "average": averages[i]
+          })
+
+  return results
 
 def peak_hour_identification(records):
   peak_hours = {}
