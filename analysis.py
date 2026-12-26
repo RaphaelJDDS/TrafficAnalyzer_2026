@@ -1,6 +1,6 @@
 # Level 3
 
-import base_statistics
+import base_statistics as bs
 
 def detect_high_traffic(records, thresholds):
   totalN = {"R1":0, "R2":0, "R3":0} # total number of entries
@@ -37,7 +37,7 @@ def detect_high_traffic(records, thresholds):
           maxHours[road_id] = hour
 
   high_traffic = {}
-  for road_id in roads:
+  for road_id in bs.roads:
     # no vehicles measured
     if totalN[road_id] == 0:
       high_traffic[road_id] = {
@@ -69,9 +69,39 @@ def moving_average(values, window_size):
   for window_end in range(window_size - 1, n):
     window_start = window_end - window_size + 1
     window = values[window_start : window_end +1] # slicing the list
-    averages.append(averageTraffic(window))
+    averages.append(bs.averageTraffic(window))
 
   return averages
 
 #print(moving_average([100, 150, 200, 180, 120], 3))
-   
+
+def peak_hour_identification(records):
+  peak_hours = {}
+
+  for road_id in bs.roads:
+    # create an empty list for each hour of the day
+    counts_by_hour = {}
+    for hour in range(24):
+      counts_by_hour[hour] = []
+
+    # fill the list with the vehicle counts per hour
+    for record in records:
+      if record["road_id"] == road_id:
+        hour = int(record["hour"])
+        vehicles = int(record["vehicles"])
+        counts_by_hour[hour].append(vehicles)
+
+    peak_hour = None
+    peak_average = None
+
+    for hour in range(24):
+      hour_counts = counts_by_hour[hour]
+      if len(hour_counts) > 0:
+        avg = bs.averageTraffic(hour_counts)
+        if peak_average is None or avg > peak_average:
+          peak_average = avg
+          peak_hour = hour
+
+    peak_hours[road_id] = peak_hour
+
+  return peak_hours
