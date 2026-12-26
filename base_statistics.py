@@ -1,7 +1,13 @@
+import datetime
+import csv
+
+# Global (as few as possible for the love of God)
+roads = ["R1", "R2", "R3"]
+traffic_tresholds = {'R1': 150, 'R2': 300, 'R3': 70}
+
 #Level 1
 
 traffic = [85, 67, 36, 85, 76]
-traffic_tresholds = {'R1': 150, 'R2': 300, 'R3': 70}
 
 def totalVehicles(vehicles):
     total_vehicles = 0
@@ -10,7 +16,9 @@ def totalVehicles(vehicles):
     return total_vehicles
 
 def averageTraffic(vehicles):
-    return totalVehicles(traffic) / len(vehicles)
+    if len(vehicles) == 0:
+       raise ValueError("vehicles must not be empty")
+    return totalVehicles(vehicles) / len(vehicles)
 
 def maximumTraffic(vehicles):
     maximum = vehicles[0]
@@ -27,9 +35,6 @@ def minimumTraffic(vehicles):
     return minimum
 
 #Level 2
-
-import datetime
-import csv
 
 #Checker functions
 def checkDates(datum):
